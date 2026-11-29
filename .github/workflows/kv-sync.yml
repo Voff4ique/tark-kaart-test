@@ -1,8 +1,10 @@
-name: KV.EE sync
+name: KV.EE + sold-flats sync
 
 # Every 30 minutes the site pulls the company's active listings from the KV.EE XML feed (RBO -> Firma).
 # New listing on KV.EE -> appears on the site; sold/removed on KV.EE -> disappears from the site.
 # Needs the repository secret KV_FEED_URL (the "Kuulutuste väljund XML" link from RBO).
+# Also every run: flats that became «Müüdud» in the project table -> sold points on the site (secret SHEET_FEED_URL,
+# the Apps Script web app that returns only the sold rows; see tools/apps_script/SheetFeed.gs).
 on:
   schedule:
     - cron: '7,37 * * * *'
@@ -24,6 +26,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Sold flats from the project table
+        id: sheet
+        continue-on-error: true
+        env:
+          SHEET_FEED_URL: ${{ secrets.SHEET_FEED_URL }}
+        run: |
+          python3 tools/sync_sheet.py | tee /tmp/sheet.log
+          if grep -q '^CHANGED' /tmp/sheet.log; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Fetch KV.EE feed
         id: sync
         env:
@@ -32,18 +42,18 @@ jobs:
           python3 tools/sync_kv.py | tee /tmp/sync.log
           if grep -q '^CHANGED' /tmp/sync.log; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Rebuild site
-        if: steps.sync.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true' || steps.sheet.outputs.changed == 'true'
         run: |
           pip install playwright
           python3 tools/build.py
           python3 tools/render.py
       - name: Commit and publish
-        if: steps.sync.outputs.changed == 'true'
+        if: steps.sync.outputs.changed == 'true' || steps.sheet.outputs.changed == 'true'
         run: |
           git config user.name "kv-sync"
           git config user.email "kv-sync@users.noreply.github.com"
           git add -A
-          SUMMARY=$(grep -E '^[+-] ' /tmp/sync.log | head -8 | tr '\n' ';')
+          SUMMARY=$(cat /tmp/sync.log /tmp/sheet.log 2>/dev/null | grep -E '^[+-] ' | head -8 | tr '\n' ';')
           git commit -m "KV.EE sync: ${SUMMARY}"
           git pull --rebase origin main
           git push origin HEAD:main

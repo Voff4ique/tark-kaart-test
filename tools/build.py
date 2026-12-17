@@ -496,7 +496,7 @@ Sitemap: {BASE}/sitemap.xml
             alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{page_url(l, page)}"/>' for l in LANGS)
             alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("et", page)}"/>'
             pr = {'index': '1.0', 'myygil': '0.9', 'kaart': '0.6', 'lugu': '0.5', 'privacy': '0.2'}[page]
-            urls.append(f'<url><loc>{page_url(lang, page)}</loc><lastmod>{C["modified"]}</lastmod><priority>{pr}</priority>{alts}</url>')
+            urls.append(f'<url><loc>{page_url(lang, page)}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod><priority>{pr}</priority>{alts}</url>')
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
     (ROOT / 'llms.txt').write_text(K.LLMS.format(base=BASE, reg=C['regCode'], tel=C['phone']))
     (ROOT / 'manifest.webmanifest').write_text(json.dumps({

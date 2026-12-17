@@ -185,27 +185,13 @@
    ]
   }
  ],
- "sold_extra": [
-  {
-   "a": "Lastekodu tn 10",
-   "d": "Kesklinna",
-   "lat": 59.430647,
-   "lon": 24.765274,
-   "m2": 52.8,
-   "rooms": "3t",
-   "sd": null
-  }
- ],
+ "sold_extra": [],
  "remove_addr": [
   "Liivalaia tn 30"
  ],
  "mark_sold": [
   {
    "a": "Majaka tn 27",
-   "sd": "2026-11"
-  },
-  {
-   "a": "Liikuri tn 28",
    "sd": "2026-11"
   }
  ]

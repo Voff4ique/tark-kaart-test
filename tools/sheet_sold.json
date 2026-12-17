@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-12-17",
  "seen": [
   "akadeemia-22-24",
   "akadeemia-68-5",
@@ -39,6 +39,7 @@
   "lasnamae-42-23",
   "lasnamae-6-31",
   "lastekodu-10-100",
+  "lastekodu-10-46",
   "lastekodu-10-59",
   "lastekodu-18-26",
   "lastekodu-18-58",
@@ -46,6 +47,7 @@
   "lastekodu-26-46",
   "lastekodu-26-74",
   "liikuri-10-106",
+  "liikuri-28-76",
   "liikuri-36-35",
   "liiva-26-4",
   "liivalaia-40-107",
@@ -93,6 +95,7 @@
   "peterburi-8-13",
   "pikri-8-18",
   "pinna-10-45",
+  "pinna-3-14",
   "poorise-22-62",
   "punane-31-53",
   "regati-5-1-2",
@@ -108,6 +111,7 @@
   "sopruse-250-81",
   "sostra-6-211",
   "sutiste-14-53",
+  "tammsaare-105-10",
   "tammsaare-107-84",
   "tammsaare-113-108",
   "tammsaare-121-35",
@@ -129,6 +133,20 @@
  ],
  "events": [
   {
+   "k": "lastekodu-10-46",
+   "a": "Lastekodu 10-46",
+   "sd": "2026-12",
+   "m": 52.8,
+   "rooms": "3t"
+  },
+  {
+   "k": "liikuri-28-76",
+   "a": "Liikuri 28-76",
+   "sd": "2026-12",
+   "m": 76.2,
+   "rooms": "4t"
+  },
+  {
    "k": "mustamae-141-102",
    "a": "Mustamäe 141-102",
    "sd": "2026-11",
@@ -138,6 +156,13 @@
    "lon": 24.692391,
    "d": "Mustamäe",
    "site_a": "Mustamäe tee 141"
+  },
+  {
+   "k": "pinna-3-14",
+   "a": "Pinna 3-14",
+   "sd": "2026-12",
+   "m": 32.8,
+   "rooms": "2t"
   },
   {
    "k": "sikupilli-9-47",

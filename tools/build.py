@@ -322,14 +322,26 @@ def build_index(lang):
             f'<div><a href="privacy.html" data-t="lg"></a> · <a href="myygil.html" data-t="f4"></a> · <a href="kaart.html" data-t="n3"></a> · <a href="lugu.html" data-t="ly"></a><small data-t="foot"></small></div></footer>')
     s = must_sub(r'<footer>.*?</footer>', lambda m: foot, s)
     new_form = r"""const FORM_URL=window.TK_FORM_URL||'';const T0=Date.now();
-$('cf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,E=f.elements;if(E.website.value)return;
+/* proof of work: the server hands out a signed puzzle, the browser solves it (about a second) before sending */
+const HX=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function powSolve(c){const en=new TextEncoder();for(let a=0;a<=c.maxnumber;a+=1000){const ns=[];for(let n=a;n<a+1000&&n<=c.maxnumber;n++)ns.push(n);
+  const h=await Promise.all(ns.map(n=>crypto.subtle.digest('SHA-256',en.encode(c.salt+n))));const i=h.findIndex(x=>HX(x)===c.challenge);if(i>=0)return ns[i]}return null}
+let powP=null;
+function powGet(){if(powP)return powP;powP=(async()=>{try{if(!FORM_URL||!window.crypto||!crypto.subtle)return null;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(FORM_URL+'?c=1',{cache:'no-store',signal:ac.signal});const c=await r.json();clearTimeout(tm);
+  if(!c||c.algorithm!=='SHA-256'||!c.challenge||!c.salt||!c.signature||!(c.maxnumber>0))return null;const n=await powSolve(c);
+  return n===null?null:{algorithm:c.algorithm,challenge:c.challenge,salt:c.salt,signature:c.signature,number:n}}catch(_){return null}})();return powP}
+const cf=$('cf');cf.addEventListener('focusin',powGet,{once:true});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(a=>{if(a.some(x=>x.isIntersecting)){powGet();io.disconnect()}},{rootMargin:'200px'});io.observe(cf)}
+cf.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,E=f.elements;if(E.website.value)return;
  const bad=()=>{$('cerr').style.display='block';$('cfail').style.display='none'};
  if(!E.name.value.trim()||!(E.phone.value.trim()||E.email.value.trim())||!E.ok.checked)return bad();
  if(Date.now()-T0<2500)return;
  $('cerr').style.display='none';$('cfail').style.display='none';const btn=f.querySelector('button[type=submit]'),lbl=btn.textContent;btn.disabled=true;btn.textContent=TX[LANG].f_sending;
  const data={name:E.name.value.trim(),phone:E.phone.value.trim(),email:E.email.value.trim(),addr:E.addr.value.trim(),msg:E.msg.value.trim(),lang:LANG,page:location.href,hp:E.website.value,t:Date.now()-T0};
- try{if(!FORM_URL)throw 0;const r=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw 0;
-  $('cok').style.display='block';f.style.display='none';window.tkTrack&&tkTrack('generate_lead',{form_id:'contact',has_address:!!data.addr})}catch(_){$('cfail').style.display='block';btn.disabled=false;btn.textContent=lbl}});"""
+ try{if(!FORM_URL)throw 0;data.pow=await powGet();powP=null;if(!data.pow)throw 0;
+  const r=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw 0;
+  $('cok').style.display='block';f.style.display='none';window.tkTrack&&tkTrack('generate_lead',{form_id:'contact',has_address:!!data.addr})}catch(_){powP=null;$('cfail').style.display='block';btn.disabled=false;btn.textContent=lbl}});"""
     s = must_sub(r"\$\('cf'\)\.addEventListener\('submit',e=>\{.*?e\.target\.style\.display='none'\}\);", lambda m: new_form, s)
     s = must_rep('</head>', '<script>window.TK_FORM_URL=' + json.dumps(C.get('formUrl', '')) + ';</script></head>', s)
     # sale cards, phone in nav, numbers, placeholders
